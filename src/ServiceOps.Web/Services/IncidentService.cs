@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ServiceOps.Web.Models;
 using ServiceOps.Web.Dtos;
+using System.Data;
 
 namespace ServiceOps.Web.Services
 {
@@ -84,6 +85,68 @@ namespace ServiceOps.Web.Services
 
             return incidentDto;
             
+        }
+
+        public UpdateStatusResult UpdateStatus(int incidentId, string requestStatus)
+        {
+            //find incident.
+
+            Incident? incident = _incidents.FirstOrDefault(i => i.IncidentId == incidentId);
+
+            if(incident == null)
+            {
+                return new UpdateStatusResult(UpdateStatusOutcome.NotFound);
+            }
+            if (string.IsNullOrWhiteSpace(requestStatus))
+            {
+                return new UpdateStatusResult(UpdateStatusOutcome.InvalidStatus);
+            }
+
+            string target = requestStatus.Trim();
+
+            bool isKnownStatus =
+                target.Equals("Open", StringComparison.OrdinalIgnoreCase)
+                || target.Equals("InProgress", StringComparison.OrdinalIgnoreCase)
+                || target.Equals("Resolved", StringComparison.OrdinalIgnoreCase);
+
+            if (!isKnownStatus)
+            {
+                return new UpdateStatusResult(
+                    UpdateStatusOutcome.InvalidStatus);
+            }
+
+            bool canStart =
+                incident.Status == "Open"
+                && target.Equals("Inprogress", StringComparison.OrdinalIgnoreCase);
+
+            bool canResolve =
+                incident.Status == "InProgress"
+                && target.Equals("Resolved", StringComparison.OrdinalIgnoreCase);
+
+            if (canStart)
+            {
+                incident.Status = "InProgress";
+            }
+
+            else if (canResolve)
+            {
+                incident.Status = "Resolved";
+                
+            }
+            else
+            {
+                return new UpdateStatusResult(UpdateStatusOutcome.Conflict);
+            }
+            
+
+            var incidentDto = new IncidentDto(
+                    incident.IncidentId,
+                    incident.Title,
+                    incident.Description,
+                    incident.Status,
+                    incident.CreatedAtUtc
+                );
+            return new UpdateStatusResult(UpdateStatusOutcome.Updated, incidentDto);
         }
     }
 }

@@ -22,18 +22,18 @@ namespace ServiceOps.Web.Controllers
             return Ok(incidentList);
         }
 
-        
+
         [HttpGet("{id:int}")]
         public ActionResult<IncidentDto> GetById(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
                 return BadRequest("Incident ID must be greater than zero.");
             }
 
             var incident = _incidentService.GetIncidentById(id);
 
-            if(incident == null)
+            if (incident == null)
             {
                 return NotFound("Incident doesnt exist.");
             }
@@ -44,7 +44,7 @@ namespace ServiceOps.Web.Controllers
         [HttpPost]
         public ActionResult<IncidentDto> CreateIncident([FromBody] CreateIncidentDto createIncident)
         {
-            if(string.IsNullOrWhiteSpace(createIncident.Title)||
+            if (string.IsNullOrWhiteSpace(createIncident.Title) ||
                 (string.IsNullOrWhiteSpace(createIncident.Description)))
             {
                 return BadRequest("Title and Description cannot be empty.");
@@ -52,7 +52,7 @@ namespace ServiceOps.Web.Controllers
 
             var incident = _incidentService.CreateIncident(createIncident);
 
-            if(incident == null)
+            if (incident == null)
             {
                 return BadRequest("Incident could not be created.");
             }
@@ -62,6 +62,31 @@ namespace ServiceOps.Web.Controllers
                 new { id = incident.IncidentId },
                 incident
             );
+        }
+
+        [HttpPatch("{id:int}/status")]
+        public ActionResult<IncidentDto> UpdateStatus(int id, [FromBody] UpdateStatusDto toUpdateStatus)
+        {
+            if(id <= 0)
+            {
+                return BadRequest("Id must be greater than zero");
+            }
+
+            var updateInfo = _incidentService.UpdateStatus(id, toUpdateStatus.Status);
+            switch (updateInfo.Outcome)
+            {
+                case UpdateStatusOutcome.NotFound:
+                    return NotFound();
+                case UpdateStatusOutcome.InvalidStatus:
+                    return BadRequest("Invalid Status");
+                case UpdateStatusOutcome.Conflict:
+                    return Conflict("Transition is not permitted.");
+                case UpdateStatusOutcome.Updated:
+                    return Ok(updateInfo.Incident);
+                default:
+                    return StatusCode(500);
+
+            }
         }
     }
 }

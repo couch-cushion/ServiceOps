@@ -49,6 +49,7 @@ app.UseAntiforgery();
         <h1> Register Incident</h1>
         <form action="/send" method="post">
             <input type = "hidden" name="{tokens.FormFieldName}"
+
                 value="{tokens.RequestToken}">
             <input type="text" name="title">
             <input type="text" name="description">
