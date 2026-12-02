@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <File Path="src/ServiceOps.Web/Services/IncidentService.cs" />
+    <Project Path="src/ServiceOps.Web/ServiceOps.Web.csproj" />
+  </Folder>
+</Solution>
