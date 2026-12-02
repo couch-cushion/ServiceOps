@@ -69,9 +69,8 @@ app.UseAntiforgery();
     app.MapGet("/incidents", (IncidentService service) =>
     {
         var incidents = service.GetAllIncidents();
-        
-        return incidents.Any()? Results.Ok(incidents)
-        : Results.Ok();//empty list shows error for some reason so.
+
+        return Results.Ok(incidents);
     });
 
     app.MapGet("/GetIncident/{id}", (int id, IncidentService service) =>

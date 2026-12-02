@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ServiceOps.Web.Dtos;
 using ServiceOps.Web.Services;
 
 namespace ServiceOps.Web.Controllers
@@ -14,7 +15,7 @@ namespace ServiceOps.Web.Controllers
             _incidentService = incident;
         }
         [HttpGet]
-        public IActionResult Incidents()
+        public ActionResult<List<IncidentDto>> GetAll()
         {
             var incidentList = _incidentService.GetAllIncidents();
 
@@ -23,11 +24,11 @@ namespace ServiceOps.Web.Controllers
 
         
         [HttpGet("{id:int}")]
-        public IActionResult Incidents(int id)
+        public ActionResult<IncidentDto> GetById(int id)
         {
             if(id <= 0)
             {
-                return BadRequest("Id must be greater natural number");
+                return BadRequest("Incident ID must be greater than zero.");
             }
 
             var incident = _incidentService.GetIncidentById(id);
@@ -38,7 +39,29 @@ namespace ServiceOps.Web.Controllers
             }
 
             return Ok(incident);
+        }
 
+        [HttpPost]
+        public ActionResult<IncidentDto> CreateIncident([FromBody] CreateIncidentDto createIncident)
+        {
+            if(string.IsNullOrWhiteSpace(createIncident.Title)||
+                (string.IsNullOrWhiteSpace(createIncident.Description)))
+            {
+                return BadRequest("Title and Description cannot be empty.");
+            }
+
+            var incident = _incidentService.CreateIncident(createIncident);
+
+            if(incident == null)
+            {
+                return BadRequest("Incident could not be created.");
+            }
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = incident.IncidentId },
+                incident
+            );
         }
     }
 }
