@@ -156,7 +156,7 @@ namespace ServiceOps.Web.Services
             return new UpdateStatusResult(UpdateStatusOutcome.Updated, incidentDto);
         }
 
-        public List<IncidentHistoryDto>? GetIncidentHistory(int? id)
+        public List<IncidentHistoryDto> GetIncidentHistory(int? id)
         {
             var history = _incidentHistories
                 .Where(i => id == null || i.IncidentId == id)
@@ -169,11 +169,6 @@ namespace ServiceOps.Web.Services
                     i.Remark,
                     i.UpdatedAtUtc
                     )).ToList();
-
-            if (id != null && history.Count == 0)
-            {
-                return null;
-            }
 
             return history;
         }

@@ -100,19 +100,20 @@ namespace ServiceOps.Web.Controllers
         [HttpGet("incidenthistory/{id:int?}")]
         public ActionResult<List<IncidentHistoryDto>> GetIncidentHistory(int? id)
         {
-            if (id <= 0)
+            if (id.HasValue)
             {
-                return BadRequest("Incident ID must be greater than zero.");
+                if (id.Value <= 0)
+                {
+                    return BadRequest("Invalid incident ID.");
+                }
+
+                if (_incidentService.GetIncidentById(id.Value) == null)
+                {
+                    return NotFound($"Incident {id.Value} not found.");
+                }
             }
 
-            var history = _incidentService.GetIncidentHistory(id);
-
-            if(history == null)
-            {
-                return NotFound("Incident with id: {id} does not exist.");
-            }
-
-            return Ok(history);
+            return Ok(_incidentService.GetIncidentHistory(id));
         }
     }
 }
