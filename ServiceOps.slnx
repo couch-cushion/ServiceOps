@@ -3,4 +3,7 @@
     <File Path="src/ServiceOps.Web/Services/IncidentService.cs" />
     <Project Path="src/ServiceOps.Web/ServiceOps.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ServiceOps.Tests/ServiceOps.Tests.csproj" />
+  </Folder>
 </Solution>

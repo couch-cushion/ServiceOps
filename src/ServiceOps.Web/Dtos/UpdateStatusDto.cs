@@ -1,8 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ServiceOps.Web.Services;
+using System.ComponentModel.DataAnnotations;
 
 namespace ServiceOps.Web.Dtos
 {
     public record UpdateStatusDto(
-        [Required] string Status
+        [Required] IncidentStatus? Status,
+        [Required] string Remark
         );
 }

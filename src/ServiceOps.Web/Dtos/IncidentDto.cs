@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ServiceOps.Web.Services;
+using System.ComponentModel.DataAnnotations;
 
 namespace ServiceOps.Web.Dtos
 {
@@ -6,7 +7,7 @@ namespace ServiceOps.Web.Dtos
         [Required] int IncidentId,
         [Required] string Title,
         [Required] string Description,
-        string Status = "Open",
+        IncidentStatus Status = IncidentStatus.Open,
         DateTime CreatedAtUtc = default
     );
 }

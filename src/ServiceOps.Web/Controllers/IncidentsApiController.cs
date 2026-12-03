@@ -72,7 +72,13 @@ namespace ServiceOps.Web.Controllers
                 return BadRequest("Id must be greater than zero");
             }
 
-            var updateInfo = _incidentService.UpdateStatus(id, toUpdateStatus.Status);
+            if(toUpdateStatus.Status is not IncidentStatus requestedStatus)
+            {
+                return BadRequest("Status is required.");
+            }
+
+            var updateInfo = _incidentService.UpdateStatus(id, requestedStatus,toUpdateStatus.Remark);
+
             switch (updateInfo.Outcome)
             {
                 case UpdateStatusOutcome.NotFound:
@@ -83,10 +89,30 @@ namespace ServiceOps.Web.Controllers
                     return Conflict("Transition is not permitted.");
                 case UpdateStatusOutcome.Updated:
                     return Ok(updateInfo.Incident);
+                case UpdateStatusOutcome.InvalidRemark:
+                    return BadRequest("A progress remark is required.");
                 default:
                     return StatusCode(500);
 
             }
+        }
+
+        [HttpGet("incidenthistory/{id:int?}")]
+        public ActionResult<List<IncidentHistoryDto>> GetIncidentHistory(int? id)
+        {
+            if (id <= 0)
+            {
+                return BadRequest("Incident ID must be greater than zero.");
+            }
+
+            var history = _incidentService.GetIncidentHistory(id);
+
+            if(history == null)
+            {
+                return NotFound("Incident with id: {id} does not exist.");
+            }
+
+            return Ok(history);
         }
     }
 }

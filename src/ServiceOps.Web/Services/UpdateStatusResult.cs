@@ -7,7 +7,8 @@ namespace ServiceOps.Web.Services
         Updated,
         NotFound,
         InvalidStatus,
-        Conflict
+        Conflict,
+        InvalidRemark
     }
 
     public record UpdateStatusResult(
