@@ -1,0 +1,11 @@
+name: ServiceOps CI
+
+on: push
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Say hello
+        run: echo "Hello from ServiceOps CI"
