@@ -7,5 +7,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Say hello
-        run: echo "Hello from ServiceOps CI"
+      - name: Check operating system
+        run: uname -a
+
+
+      - name: Check current user
+        run: whoami
+
+
+      - name: Check current directory
+        run: pwd
+
+
+      - name: List available files
+        run: ls -la
+
+
+      - name: Check installed dotnet SDKs
+        run: dotnet --list-sdks
