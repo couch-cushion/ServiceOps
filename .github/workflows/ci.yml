@@ -7,21 +7,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check operating system
-        run: uname -a
-
-
-      - name: Check current user
-        run: whoami
-
-
-      - name: Check current directory
-        run: pwd
-
-
-      - name: List available files
+      - name: List files before checkout
         run: ls -la
 
+      - name: Retrieve source code
+        uses: actions/checkout@v4
 
-      - name: Check installed dotnet SDKs
-        run: dotnet --list-sdks
+      - name: List files after checkout
+        run: ls -la
+
+      - name: Check repository status
+        run: git status
+
+      - name: Check selected SDK
+        run: dotnet --version
